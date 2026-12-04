@@ -150,12 +150,21 @@ object frmMain: TfrmMain
       TabOrder = 5
       OnClick = btnConvertClick
     end
-    object pbProgress: TProgressBar
-      Left = 170
-      Top = 155
-      Width = 522
-      Height = 20
+    object btnRemoveBg: TButton
+      Left = 164
+      Top = 150
+      Width = 150
+      Height = 32
+      Caption = 'Remover Fundo'
       TabOrder = 6
+      OnClick = btnRemoveBgClick
+    end
+    object pbProgress: TProgressBar
+      Left = 320
+      Top = 155
+      Width = 372
+      Height = 20
+      TabOrder = 7
     end
   end
   object OpenDialog1: TOpenDialog

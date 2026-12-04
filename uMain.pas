@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ComCtrls,
-  Vcl.ExtCtrls, System.IOUtils, Vcl.FileCtrl, uConverter;
+  Vcl.ExtCtrls, System.IOUtils, Vcl.FileCtrl, uConverter, uBgRemove;
 
 type
   TfrmMain = class(TForm)
@@ -24,6 +24,7 @@ type
     btnBrowseDest: TButton;
     chkSameFolder: TCheckBox;
     btnConvert: TButton;
+    btnRemoveBg: TButton;
     pbProgress: TProgressBar;
     lblStatus: TLabel;
     OpenDialog1: TOpenDialog;
@@ -34,6 +35,7 @@ type
     procedure chkSameFolderClick(Sender: TObject);
     procedure tbQualityChange(Sender: TObject);
     procedure btnConvertClick(Sender: TObject);
+    procedure btnRemoveBgClick(Sender: TObject);
   private
     FFiles: TStringList;
     function SelectedFormat: TImageFormat;
@@ -215,6 +217,90 @@ begin
     end;
   finally
     btnConvert.Enabled := True;
+  end;
+
+  lblStatus.Caption := Format('Concluido: %d ok, %d com erro.', [OkCount, ErrCount]);
+end;
+
+procedure TfrmMain.btnRemoveBgClick(Sender: TObject);
+var
+  I: Integer;
+  SrcFile, DestFolder, DestFile, BaseName: string;
+  SrcFmt: TImageFormat;
+  SrcBmp, DestBmp: TBitmap;
+  OkCount, ErrCount: Integer;
+begin
+  if FFiles.Count = 0 then
+  begin
+    ShowMessage('Adicione ao menos uma imagem.');
+    Exit;
+  end;
+
+  if not chkSameFolder.Checked and (Trim(edtDestFolder.Text) = '') then
+  begin
+    ShowMessage('Selecione a pasta de destino.');
+    Exit;
+  end;
+
+  if not IsBgRemoveAvailable then
+  begin
+    ShowMessage('Remocao de fundo indisponivel: verifique se "onnxruntime.dll" e ' +
+      '"models\u2net.onnx" estao presentes na pasta do programa.');
+    Exit;
+  end;
+
+  OkCount := 0;
+  ErrCount := 0;
+  pbProgress.Min := 0;
+  pbProgress.Max := FFiles.Count;
+  pbProgress.Position := 0;
+
+  btnConvert.Enabled := False;
+  btnRemoveBg.Enabled := False;
+  try
+    for I := 0 to FFiles.Count - 1 do
+    begin
+      SrcFile := FFiles[I];
+
+      if chkSameFolder.Checked then
+        DestFolder := TPath.GetDirectoryName(SrcFile)
+      else
+        DestFolder := edtDestFolder.Text;
+
+      SrcFmt := FormatFromExt(SrcFile);
+      BaseName := TPath.GetFileNameWithoutExtension(SrcFile);
+      DestFile := TPath.Combine(DestFolder, BaseName + '_semfundo' + ExtFromFormat(SrcFmt));
+
+      lblStatus.Caption := 'Removendo fundo: ' + TPath.GetFileName(SrcFile);
+      Application.ProcessMessages;
+
+      SrcBmp := TBitmap.Create;
+      DestBmp := TBitmap.Create;
+      try
+        try
+          LoadAnyToBitmap(SrcFile, SrcBmp);
+          RemoveBackgroundToWhite(SrcBmp, DestBmp);
+          SaveBitmapAs(DestBmp, DestFile, SrcFmt, tbQuality.Position);
+          lvFiles.Items[I].SubItems[1] := 'OK (sem fundo)';
+          Inc(OkCount);
+        except
+          on E: Exception do
+          begin
+            lvFiles.Items[I].SubItems[1] := 'Erro: ' + E.Message;
+            Inc(ErrCount);
+          end;
+        end;
+      finally
+        SrcBmp.Free;
+        DestBmp.Free;
+      end;
+
+      pbProgress.Position := I + 1;
+      Application.ProcessMessages;
+    end;
+  finally
+    btnConvert.Enabled := True;
+    btnRemoveBg.Enabled := True;
   end;
 
   lblStatus.Caption := Format('Concluido: %d ok, %d com erro.', [OkCount, ErrCount]);

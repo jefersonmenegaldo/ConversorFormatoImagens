@@ -135,6 +135,8 @@
         <DCCReference Include="uConverter.pas"/>
         <DCCReference Include="uWebP.pas"/>
         <DCCReference Include="uHeic.pas"/>
+        <DCCReference Include="uOnnxRuntime.pas"/>
+        <DCCReference Include="uBgRemove.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

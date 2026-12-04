@@ -5,7 +5,9 @@ uses
   uMain in 'uMain.pas' {frmMain},
   uConverter in 'uConverter.pas',
   uWebP in 'uWebP.pas',
-  uHeic in 'uHeic.pas';
+  uHeic in 'uHeic.pas',
+  uOnnxRuntime in 'uOnnxRuntime.pas',
+  uBgRemove in 'uBgRemove.pas';
 
 {$R *.res}
 

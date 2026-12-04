@@ -22,3 +22,10 @@ __recovery/
 # OS
 Thumbs.db
 .DS_Store
+
+# Installer output
+/Output/
+
+# Binarios grandes de terceiros (distribuidos apenas via instalador no Release)
+/redist/models/
+/redist/win64/onnxruntime.dll

@@ -35,6 +35,7 @@ Name: "desktopicon"; Description: "Criar um atalho na área de trabalho"; GroupD
 [Files]
 Source: "..\Win64\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\redist\win64\*.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\redist\models\*.onnx"; DestDir: "{app}\models"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
