@@ -3,74 +3,353 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conversor de Imagens — Download</title>
-<meta name="description" content="Conversor de imagens para Windows: WebP, HEIC, PNG, JPG e remoção de fundo.">
+<title>Conversor de Imagens — Download grátis para Windows</title>
+<meta name="description" content="Converta imagens em lote entre WebP, PNG, JPG, BMP, GIF e HEIC e remova o fundo de fotos com IA, tudo offline no Windows. Grátis e open source.">
+<meta property="og:title" content="Conversor de Imagens">
+<meta property="og:description" content="Conversão em lote e remoção de fundo com IA, offline no Windows. Grátis e open source.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6778;
-    --accent: #2563eb; --accent-text: #ffffff; --border: #e3e6eb;
+    --bg: #f7f8fc; --surface: #ffffff; --surface-2: #eef1f8; --text: #141a2a;
+    --muted: #586178; --border: #e1e5ef; --accent: #4f46e5; --accent-2: #06b6d4;
+    --accent-text: #ffffff; --ok: #059669; --shadow: 0 20px 50px -20px rgba(30, 40, 90, .35);
+    --hero-glow: rgba(79, 70, 229, .18);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #11141a; --card: #1a1f28; --text: #e7eaf0; --muted: #9aa3b2;
-      --accent: #4f8cff; --accent-text: #0b0e13; --border: #2a303b;
+      --bg: #0b0e17; --surface: #131827; --surface-2: #1a2134; --text: #eef1f8;
+      --muted: #9aa4bd; --border: #262e45; --accent: #7c74ff; --accent-2: #22d3ee;
+      --accent-text: #0b0e17; --ok: #34d399; --shadow: 0 20px 60px -20px rgba(0, 0, 0, .7);
+      --hero-glow: rgba(124, 116, 255, .22);
     }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
-  h1 { font-size: 2rem; margin: 0 0 8px; }
-  .lead { color: var(--muted); margin: 0 0 32px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 24px; margin-bottom: 24px;
-  }
-  .btn {
-    display: inline-block; background: var(--accent); color: var(--accent-text);
-    text-decoration: none; font-weight: 600; padding: 12px 22px; border-radius: 8px;
-  }
-  .btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
-  .meta { color: var(--muted); font-size: .9rem; margin-top: 12px; }
-  ul.features { padding-left: 20px; margin: 0; }
-  h2 { font-size: 1.15rem; margin: 0 0 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  td { padding: 8px 0; border-top: 1px solid var(--border); vertical-align: top; }
-  td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
   a { color: var(--accent); }
-  footer { color: var(--muted); font-size: .85rem; text-align: center; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+  /* Nav */
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+        background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--border); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+  .logo { width: 30px; height: 30px; border-radius: 8px;
+          background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; }
+  .logo svg { width: 18px; height: 18px; }
+  nav ul { list-style: none; display: flex; gap: 24px; margin: 0; padding: 0; }
+  nav ul a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: .95rem; }
+  nav ul a:hover { color: var(--text); }
+  @media (max-width: 720px) { nav ul { display: none; } }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600;
+         border-radius: 12px; padding: 14px 24px; transition: transform .15s, box-shadow .15s; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .btn-primary { color: var(--accent-text); background: linear-gradient(135deg, var(--accent), var(--accent-2));
+                 box-shadow: 0 10px 30px -10px var(--accent); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -12px var(--accent); }
+  .btn-ghost { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+  .btn-ghost:hover { transform: translateY(-2px); }
+  .btn-sm { padding: 8px 14px; font-size: .9rem; border-radius: 10px; }
+
+  /* Hero */
+  .hero { position: relative; padding: 72px 0 56px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -40% -10% auto; height: 700px;
+                  background: radial-gradient(closest-side, var(--hero-glow), transparent); pointer-events: none; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 48px; } }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+          background: var(--surface); border: 1px solid var(--border); font-size: .85rem; color: var(--muted); font-weight: 500; }
+  .pill b { color: var(--ok); }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -.03em; margin: 18px 0 16px; font-weight: 800; }
+  .grad { background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .meta { margin-top: 14px; color: var(--muted); font-size: .9rem; min-height: 1.5em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .chip { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+
+  /* App mockup */
+  .window { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .titlebar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+              border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+  .dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: block; }
+  .win-body { padding: 16px; display: grid; gap: 12px; }
+  .row { display: flex; gap: 8px; }
+  .fake-btn { font-size: .78rem; padding: 6px 10px; border-radius: 6px; background: var(--surface-2); color: var(--text); font-weight: 500; }
+  .list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: .8rem; }
+  .list div { display: grid; grid-template-columns: 1fr 60px 90px; padding: 7px 10px; border-top: 1px solid var(--border); }
+  .list div:first-child { border-top: 0; background: var(--surface-2); color: var(--muted); font-weight: 600; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 72%; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+              animation: load 3.5s ease-in-out infinite; }
+  @keyframes load { 0% { width: 8%; } 70%, 100% { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .bar span { animation: none; } .btn { transition: none; } }
+  .win-actions { display: flex; gap: 8px; align-items: center; }
+  .fake-primary { background: var(--accent); color: var(--accent-text); }
+
+  /* Sections */
+  section { padding: 64px 0; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 700; color: var(--accent); }
+  h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); letter-spacing: -.02em; margin: 8px 0 12px; line-height: 1.2; }
+  .sub { color: var(--muted); max-width: 40em; margin: 0 0 36px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .card h3 { margin: 14px 0 6px; font-size: 1.08rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+          background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .icon svg { width: 22px; height: 22px; }
+
+  /* Steps */
+  .steps { counter-reset: s; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .step { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px 24px 24px; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px;
+                  border-radius: 50%; font-weight: 700; color: var(--accent-text);
+                  background: linear-gradient(135deg, var(--accent), var(--accent-2)); margin-bottom: 14px; }
+  .step h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .step p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  .alt { background: var(--surface-2); }
+  .formats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .formats { grid-template-columns: 1fr; } }
+  .fmt-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .fmt { font-weight: 700; font-size: .9rem; padding: 8px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+  .note { font-size: .88rem; color: var(--muted); margin-top: 12px !important; }
+
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p, details ol { margin: 0 0 16px; color: var(--muted); }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .88em;
+         background: var(--surface-2); padding: 2px 6px; border-radius: 5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  td { padding: 14px 0; border-top: 1px solid var(--border); vertical-align: middle; }
+  tr:first-child td { border-top: 0; }
+  td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+  .tag { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 8px;
+         color: var(--accent-text); background: var(--ok); vertical-align: middle; }
+  .muted { color: var(--muted); }
+
+  .final { text-align: center; }
+  .final .card { padding: 48px 24px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), color-mix(in srgb, var(--accent-2) 12%, var(--surface))); }
+  .final .cta { justify-content: center; }
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--border); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Conversor de Imagens</h1>
-  <p class="lead">Converta imagens entre WebP, HEIC, PNG, JPG e BMP e remova o fundo de fotos — direto no Windows, sem enviar nada para a internet.</p>
 
-  <section class="card">
-    <a id="download" class="btn" href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/releases/latest" aria-disabled="false">Baixar para Windows (64 bits)</a>
-    <div id="meta" class="meta">Carregando a versão mais recente…</div>
-  </section>
-
-  <section class="card">
-    <h2>Recursos</h2>
-    <ul class="features">
-      <li>Conversão em lote entre WebP, HEIC, PNG, JPG e BMP</li>
-      <li>Remoção de fundo com IA (modelo U2Net, roda localmente)</li>
-      <li>Instalador simples em português</li>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>
+      Conversor de Imagens
+    </a>
+    <ul>
+      <li><a href="#recursos">Recursos</a></li>
+      <li><a href="#como-funciona">Como funciona</a></li>
+      <li><a href="#instalar">Instalar</a></li>
+      <li><a href="#faq">Dúvidas</a></li>
     </ul>
-  </section>
+    <a class="btn btn-primary btn-sm js-download" href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/releases/latest">Baixar</a>
+  </div>
+</nav>
 
-  <section class="card">
-    <h2>Versões anteriores</h2>
-    <table id="releases"><tbody><tr><td>Carregando…</td><td></td></tr></tbody></table>
-  </section>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill"><b>●</b> Grátis, open source e 100% offline</span>
+      <h1>Converta imagens em lote e <span class="grad">remova fundos com IA</span>.</h1>
+      <p class="lead">Transforme dezenas de fotos em WebP, PNG, JPG, BMP ou GIF com poucos cliques, inclusive fotos HEIC do iPhone. Sem upload, sem cadastro, sem marca d'água.</p>
+      <div class="cta">
+        <a class="btn btn-primary js-download" href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
+          Baixar para Windows
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          Ver no GitHub
+        </a>
+      </div>
+      <div class="meta" id="meta">Windows 10/11 · 64 bits</div>
+      <div class="chips"><span class="chip">WEBP</span><span class="chip">PNG</span><span class="chip">JPG</span><span class="chip">BMP</span><span class="chip">GIF</span><span class="chip">HEIC</span></div>
+    </div>
 
-  <footer>
-    <a href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens">Código-fonte no GitHub</a>
-  </footer>
-</main>
+    <div class="window" aria-hidden="true">
+      <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>Conversor de Imagens</span><span></span></div>
+      <div class="win-body">
+        <div class="row"><span class="fake-btn">Adicionar Imagens</span><span class="fake-btn">Limpar Lista</span></div>
+        <div class="list">
+          <div><span>Arquivo</span><span>Formato</span><span>Status</span></div>
+          <div><span>ferias-praia.heic</span><span>HEIC</span><span class="ok">✓ Convertido</span></div>
+          <div><span>banner-site.png</span><span>PNG</span><span class="ok">✓ Convertido</span></div>
+          <div><span>produto-01.jpg</span><span>JPG</span><span class="ok">✓ Sem fundo</span></div>
+          <div><span>logo.bmp</span><span>BMP</span><span class="muted">Convertendo…</span></div>
+        </div>
+        <div class="row" style="justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Converter para: <b style="color:var(--text)">WEBP</b></span><span>Qualidade: <b style="color:var(--text)">90</b></span></div>
+        <div class="win-actions"><span class="fake-btn fake-primary">Converter</span><span class="fake-btn">Remover Fundo</span><div class="bar" style="flex:1"><span></span></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="recursos">
+  <div class="wrap">
+    <div class="eyebrow">Recursos</div>
+    <h2>Tudo o que você precisa, nada que você não precisa</h2>
+    <p class="sub">Um programa leve e direto ao ponto para quem trabalha com imagens: sites, lojas virtuais, redes sociais ou só organizar as fotos do celular.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <h3>Conversão em lote</h3>
+        <p>Selecione várias imagens de formatos diferentes de uma vez e converta todas com um clique.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg></div>
+        <h3>Remoção de fundo com IA</h3>
+        <p>O modelo U2Net detecta o objeto principal e troca o fundo por branco, com bordas suaves. Ideal para fotos de produto.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <h3>Privado e offline</h3>
+        <p>Tudo roda no seu computador. Suas imagens nunca são enviadas para servidores, e não precisa de internet.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
+        <h3>Qualidade ajustável</h3>
+        <p>Controle o nível de compressão de JPG e WebP para equilibrar tamanho de arquivo e nitidez.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+        <h3>Fotos do iPhone (HEIC)</h3>
+        <p>Abra arquivos HEIC/HEIF e converta para formatos que funcionam em qualquer lugar.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+        <h3>Código aberto</h3>
+        <p>Licença MIT. Todo o código está no GitHub para auditar, estudar ou contribuir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como-funciona" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Como funciona</div>
+    <h2>Do arquivo original ao resultado em 3 passos</h2>
+    <p class="sub">Sem menus complicados: uma única tela com tudo à mão.</p>
+    <div class="steps">
+      <div class="step"><h3>Adicione as imagens</h3><p>Clique em <b>Adicionar Imagens</b> e selecione um ou vários arquivos. Eles aparecem na lista com o formato detectado.</p></div>
+      <div class="step"><h3>Escolha o destino</h3><p>Selecione o formato de saída e a qualidade. Salve na mesma pasta dos originais ou escolha outra pasta.</p></div>
+      <div class="step"><h3>Converta ou remova o fundo</h3><p>Clique em <b>Converter</b> ou em <b>Remover Fundo</b>. A barra mostra o progresso e cada arquivo recebe seu status.</p></div>
+    </div>
+
+    <div class="formats" style="margin-top:32px">
+      <div class="card">
+        <h3 style="margin-top:0">Formatos de entrada</h3>
+        <div class="fmt-list"><span class="fmt">WEBP</span><span class="fmt">PNG</span><span class="fmt">JPG</span><span class="fmt">BMP</span><span class="fmt">GIF</span><span class="fmt">HEIC / HEIF</span></div>
+        <p class="note">HEIC usa o decodificador do Windows: instale as <a href="https://apps.microsoft.com/detail/9pmmsr1cgpwg">Extensões de Imagem HEIF</a> (gratuitas, Microsoft Store), se ainda não tiver.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Formatos de saída</h3>
+        <div class="fmt-list"><span class="fmt">WEBP</span><span class="fmt">PNG</span><span class="fmt">JPG</span><span class="fmt">BMP</span><span class="fmt">GIF</span></div>
+        <p class="note">Arquivos convertidos mantêm o nome original com a nova extensão. Se o resultado fosse substituir o próprio original, é criado <code>nome_convertido</code>. Na remoção de fundo, o resultado é salvo como <code>nome_semfundo</code>, no mesmo formato da imagem (exceto HEIC, que ainda não é suportado nessa função).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="wrap">
+    <div class="eyebrow">Instalação</div>
+    <h2>Instale em menos de um minuto</h2>
+    <p class="sub">Requer Windows 10 ou 11 (64 bits). O instalador já inclui tudo, inclusive o modelo de IA.</p>
+    <div class="steps">
+      <div class="step"><h3>Baixe o instalador</h3><p>Clique em <a class="js-download" href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/releases/latest">Baixar para Windows</a> para obter o arquivo <code>ConversorDeImagens-Setup.exe</code>.</p></div>
+      <div class="step"><h3>Execute e avance</h3><p>Abra o arquivo baixado e siga o assistente em português. Você pode criar um atalho na área de trabalho.</p></div>
+      <div class="step"><h3>Pronto para usar</h3><p>Abra o <b>Conversor de Imagens</b> pelo Menu Iniciar. Para desinstalar, use <i>Configurações → Aplicativos</i>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Dúvidas frequentes</div>
+    <h2>Perguntas comuns</h2>
+    <div style="margin-top:24px">
+      <details>
+        <summary>O Windows mostrou “O Windows protegeu o computador”. É seguro?</summary>
+        <p>Esse aviso do SmartScreen aparece porque o instalador não tem assinatura digital paga, o que é comum em projetos open source. Clique em <b>Mais informações → Executar assim mesmo</b>. Todo o código-fonte está no GitHub para quem quiser conferir.</p>
+      </details>
+      <details>
+        <summary>Por que o instalador tem cerca de 170 MB?</summary>
+        <p>Quase todo o tamanho é o modelo de inteligência artificial U2Net, usado na remoção de fundo. Ele fica no seu computador para que tudo funcione offline.</p>
+      </details>
+      <details>
+        <summary>Não consigo abrir arquivos HEIC.</summary>
+        <p>Instale as <a href="https://apps.microsoft.com/detail/9pmmsr1cgpwg">Extensões de Imagem HEIF</a> da Microsoft Store. O programa usa o decodificador do próprio Windows para ler esse formato.</p>
+      </details>
+      <details>
+        <summary>A remoção de fundo deixa o fundo transparente?</summary>
+        <p>Nesta versão o fundo é substituído por <b>branco</b>, com transição suave nas bordas. Funciona melhor em imagens com um objeto ou pessoa em destaque.</p>
+      </details>
+      <details>
+        <summary>Os arquivos originais são alterados?</summary>
+        <p>Não. O programa sempre cria arquivos novos e nunca sobrescreve as imagens de origem. Atenção: se na pasta de destino já houver <i>outro</i> arquivo com o mesmo nome do resultado, ele será substituído.</p>
+      </details>
+      <details>
+        <summary>Como compilo o projeto a partir do código-fonte?</summary>
+        <p>O projeto é feito em Delphi (VCL), testado no RAD Studio 12. Veja o passo a passo no <a href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens#como-compilar">README do repositório</a>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="versoes">
+  <div class="wrap">
+    <div class="eyebrow">Versões</div>
+    <h2>Histórico de versões</h2>
+    <div class="card" style="margin-top:24px">
+      <table id="releases"><tbody><tr><td class="muted">Carregando…</td><td></td></tr></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="card">
+      <h2 style="margin-top:0">Pronto para experimentar?</h2>
+      <p class="sub" style="margin:0 auto 24px">Grátis, sem anúncios e sem cadastro.</p>
+      <div class="cta">
+        <a class="btn btn-primary js-download" href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
+          Baixar para Windows
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© Jeferson Menegaldo · Licença MIT</span>
+    <span><a href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens">GitHub</a> · <a href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/issues">Reportar um problema</a> · <a href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/blob/main/THIRD_PARTY_LICENSES.md">Licenças de terceiros</a></span>
+  </div>
+</footer>
+
 <script>
   const REPO = "jefersonmenegaldo/ConversorFormatoImagens";
   const fmtSize = b => (b / 1048576).toFixed(0) + " MB";
@@ -81,31 +360,35 @@
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(list => {
       const releases = list.filter(r => !r.draft && !r.prerelease && installer(r));
-      const meta = document.getElementById("meta");
       const tbody = document.querySelector("#releases tbody");
-      if (!releases.length) { meta.textContent = ""; tbody.innerHTML = ""; return; }
+      if (!releases.length) { tbody.innerHTML = ""; return; }
 
       const latest = releases[0], asset = installer(latest);
-      document.getElementById("download").href = asset.browser_download_url;
-      meta.textContent = `${latest.tag_name} · ${fmtDate(latest.published_at)} · ${fmtSize(asset.size)}`;
+      document.querySelectorAll(".js-download").forEach(a => a.href = asset.browser_download_url);
+      document.getElementById("meta").textContent =
+        `Versão ${latest.tag_name.replace(/^v/, "")} · ${fmtDate(latest.published_at)} · ${fmtSize(asset.size)} · Windows 10/11 64 bits`;
+
+      const total = releases.reduce((n, r) => n + installer(r).download_count, 0);
+      if (total > 0) document.querySelector(".pill").lastChild.textContent = ` Grátis e offline · ${total.toLocaleString("pt-BR")} downloads`;
 
       tbody.innerHTML = "";
-      for (const r of releases) {
+      releases.forEach((r, i) => {
         const a = installer(r), tr = document.createElement("tr");
         const name = document.createElement("td"), link = document.createElement("td");
         const notes = document.createElement("a");
         notes.href = r.html_url; notes.textContent = r.name || r.tag_name;
-        name.append(notes, ` — ${fmtDate(r.published_at)}`);
+        name.append(notes);
+        if (i === 0) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "Mais recente"; name.append(t); }
+        const d = document.createElement("div"); d.className = "muted"; d.style.fontSize = ".85rem";
+        d.textContent = fmtDate(r.published_at); name.append(d);
         const dl = document.createElement("a");
-        dl.href = a.browser_download_url; dl.textContent = `Baixar (${fmtSize(a.size)})`;
+        dl.className = "btn btn-ghost btn-sm"; dl.href = a.browser_download_url; dl.textContent = `Baixar · ${fmtSize(a.size)}`;
         link.append(dl);
         tr.append(name, link); tbody.append(tr);
-      }
+      });
     })
-    .catch(() => {
-      document.getElementById("meta").textContent = "Não foi possível consultar as versões; o botão leva à página de releases.";
-      document.querySelector("#releases tbody").innerHTML = "";
-    });
+    .catch(() => { document.querySelector("#releases tbody").innerHTML =
+      '<tr><td class="muted">Veja todas as versões na <a href="https://github.com/' + REPO + '/releases">página de releases</a>.</td><td></td></tr>'; });
 </script>
 </body>
 </html>
