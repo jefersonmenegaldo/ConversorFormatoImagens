@@ -3,7 +3,7 @@
 ; Compile com: ISCC.exe installer\ConversorDeImagens.iss
 
 #define MyAppName "Conversor de Imagens"
-#define MyAppVersion "1.1.0.0"
+#define MyAppVersion "1.2.0.0"
 #define MyAppPublisher "Jeferson Menegaldo"
 #define MyAppExeName "ConversorDeImagens.exe"
 
