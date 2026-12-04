@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor de Imagens — Download</title>
+<meta name="description" content="Conversor de imagens para Windows: WebP, HEIC, PNG, JPG e remoção de fundo.">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6778;
+    --accent: #2563eb; --accent-text: #ffffff; --border: #e3e6eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11141a; --card: #1a1f28; --text: #e7eaf0; --muted: #9aa3b2;
+      --accent: #4f8cff; --accent-text: #0b0e13; --border: #2a303b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 32px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 24px;
+  }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--accent-text);
+    text-decoration: none; font-weight: 600; padding: 12px 22px; border-radius: 8px;
+  }
+  .btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
+  .meta { color: var(--muted); font-size: .9rem; margin-top: 12px; }
+  ul.features { padding-left: 20px; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  td { padding: 8px 0; border-top: 1px solid var(--border); vertical-align: top; }
+  td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+  a { color: var(--accent); }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Conversor de Imagens</h1>
+  <p class="lead">Converta imagens entre WebP, HEIC, PNG, JPG e BMP e remova o fundo de fotos — direto no Windows, sem enviar nada para a internet.</p>
+
+  <section class="card">
+    <a id="download" class="btn" href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens/releases/latest" aria-disabled="false">Baixar para Windows (64 bits)</a>
+    <div id="meta" class="meta">Carregando a versão mais recente…</div>
+  </section>
+
+  <section class="card">
+    <h2>Recursos</h2>
+    <ul class="features">
+      <li>Conversão em lote entre WebP, HEIC, PNG, JPG e BMP</li>
+      <li>Remoção de fundo com IA (modelo U2Net, roda localmente)</li>
+      <li>Instalador simples em português</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Versões anteriores</h2>
+    <table id="releases"><tbody><tr><td>Carregando…</td><td></td></tr></tbody></table>
+  </section>
+
+  <footer>
+    <a href="https://github.com/jefersonmenegaldo/ConversorFormatoImagens">Código-fonte no GitHub</a>
+  </footer>
+</main>
+<script>
+  const REPO = "jefersonmenegaldo/ConversorFormatoImagens";
+  const fmtSize = b => (b / 1048576).toFixed(0) + " MB";
+  const fmtDate = s => new Date(s).toLocaleDateString("pt-BR");
+  const installer = r => (r.assets || []).find(a => /\.exe$/i.test(a.name));
+
+  fetch(`https://api.github.com/repos/${REPO}/releases`)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(list => {
+      const releases = list.filter(r => !r.draft && !r.prerelease && installer(r));
+      const meta = document.getElementById("meta");
+      const tbody = document.querySelector("#releases tbody");
+      if (!releases.length) { meta.textContent = ""; tbody.innerHTML = ""; return; }
+
+      const latest = releases[0], asset = installer(latest);
+      document.getElementById("download").href = asset.browser_download_url;
+      meta.textContent = `${latest.tag_name} · ${fmtDate(latest.published_at)} · ${fmtSize(asset.size)}`;
+
+      tbody.innerHTML = "";
+      for (const r of releases) {
+        const a = installer(r), tr = document.createElement("tr");
+        const name = document.createElement("td"), link = document.createElement("td");
+        const notes = document.createElement("a");
+        notes.href = r.html_url; notes.textContent = r.name || r.tag_name;
+        name.append(notes, ` — ${fmtDate(r.published_at)}`);
+        const dl = document.createElement("a");
+        dl.href = a.browser_download_url; dl.textContent = `Baixar (${fmtSize(a.size)})`;
+        link.append(dl);
+        tr.append(name, link); tbody.append(tr);
+      }
+    })
+    .catch(() => {
+      document.getElementById("meta").textContent = "Não foi possível consultar as versões; o botão leva à página de releases.";
+      document.querySelector("#releases tbody").innerHTML = "";
+    });
+</script>
+</body>
+</html>
